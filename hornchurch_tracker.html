@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hornchurch Athletic Availability Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B3E;
+    --navy-mid: #1A2F5E;
+    --navy-light: #243F80;
+    --gold: #C9A84C;
+    --gold-light: #E8C76A;
+    --gold-pale: #F5E8C0;
+    --white: #FFFFFF;
+    --off-white: #F8F6F0;
+    --text-muted: #6B7A99;
+    --border: rgba(201,168,76,0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 20px 20px 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-crest {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+  .header p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Tab nav */
+  .tabs {
+    display: flex;
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    gap: 0;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 14px 8px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Pages */
+  .page { display: none; padding: 20px 16px; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  input[type="text"] {
+    width: 100%;
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--gold);
+  }
+  input[type="text"]::placeholder {
+    color: rgba(107,122,153,0.6);
+  }
+
+  /* Date grid */
+  .section-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+  .dates-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .date-chip {
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .date-chip:active { transform: scale(0.96); }
+  .date-chip .day-num {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+  .date-chip .month {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+  }
+  .date-chip.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .date-chip.selected .day-num { color: var(--navy); }
+  .date-chip.selected .month { color: rgba(13,27,62,0.7); }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+
+  /* Player search */
+  .search-box {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .search-box input {
+    padding-left: 40px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+
+  /* Player list */
+  .player-card {
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .player-card:active { border-color: var(--gold); }
+  .player-info { flex: 1; }
+  .player-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+  }
+  .player-dates-count {
+    font-size: 12px;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+  .player-arrow {
+    color: var(--text-muted);
+    font-size: 18px;
+    margin-left: 12px;
+  }
+
+  /* Date select for view tab */
+  .date-select-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .date-select-scroll::-webkit-scrollbar { display: none; }
+  .date-pill {
+    flex-shrink: 0;
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .date-pill.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* Available players list */
+  .available-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 8px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--navy-light);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .avail-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  /* Count badge */
+  .count-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--gold);
+    color: var(--navy);
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,62,0.92);
+    z-index: 200;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; padding-top: 40px; }
+  .modal {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+  .modal-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .modal-date-chip {
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+  .modal-date-none {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  select {
+    width: 100%;
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    appearance: none;
+    margin-bottom: 20px;
+  }
+
+  .select-all-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .select-all-row button {
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-crest">🏏</div>
+  <h1>Hornchurch Athletic<br>Availability Tracker</h1>
+  <p>2025 Season</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('submit')">My Availability</button>
+  <button class="tab-btn" onclick="showTab('view')">View by Date</button>
+  <button class="tab-btn" onclick="showTab('players')">All Players</button>
+</div>
+
+<!-- SUBMIT TAB -->
+<div class="page active" id="tab-submit">
+  <div class="card">
+    <div class="card-title">Register Your Availability</div>
+    <label for="player-name">Your Name</label>
+    <input type="text" id="player-name" placeholder="e.g. James Smith" autocomplete="off">
+
+    <div class="section-label">Select the Saturdays you can play</div>
+    <div class="select-all-row">
+      <span style="font-size:12px;color:var(--text-muted)">Tap to toggle dates</span>
+      <button onclick="toggleAll()">Select all / None</button>
+    </div>
+    <div class="dates-grid" id="date-chips"></div>
+
+    <button class="btn btn-primary" onclick="submitAvailability()">Save Availability</button>
+  </div>
+</div>
+
+<!-- VIEW TAB -->
+<div class="page" id="tab-view">
+  <div class="card">
+    <div class="card-title">Who's Available?</div>
+    <label>Select a match date</label>
+    <div class="date-select-scroll" id="date-pills"></div>
+    <div id="available-list"></div>
+  </div>
+</div>
+
+<!-- PLAYERS TAB -->
+<div class="page" id="tab-players">
+  <div class="card">
+    <div class="card-title">All Players</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="player-search" placeholder="Search players..." oninput="renderPlayerList()">
+    </div>
+    <div id="player-list"></div>
+  </div>
+</div>
+
+<!-- PLAYER DETAIL MODAL -->
+<div class="modal-overlay" id="player-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-player-name"></div>
+    <div class="modal-subtitle" id="modal-player-count"></div>
+    <div class="modal-dates" id="modal-dates"></div>
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:12px;font-size:14px;">Edit Availability</div>
+    <div class="dates-grid" id="modal-edit-chips"></div>
+    <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// All Saturdays from April 19 to September 20, 2025
+const SATURDAYS = (function() {
+  const dates = [];
+  const start = new Date(2025, 3, 19); // April 19
+  const end = new Date(2025, 8, 20);   // September 20
+  const d = new Date(start);
+  while (d <= end) {
+    if (d.getDay() === 6) {
+      dates.push(new Date(d));
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return dates;
+})();
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function fmtShort(d) {
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+function fmtFull(d) {
+  return `Sat ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+function dateKey(d) {
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+// Storage helpers
+function getPlayers() {
+  try { return JSON.parse(localStorage.getItem('ha_players') || '{}'); } catch(e) { return {}; }
+}
+function savePlayers(p) {
+  localStorage.setItem('ha_players', JSON.stringify(p));
+}
+
+// Selected dates on submit form
+let selectedDates = new Set();
+let allSelected = false;
+let editingPlayer = null;
+let editSelected = new Set();
+let viewDate = null;
+
+// Build date chips for submit tab
+function buildDateChips() {
+  const grid = document.getElementById('date-chips');
+  grid.innerHTML = '';
+  SATURDAYS.forEach((d, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'date-chip' + (selectedDates.has(i) ? ' selected' : '');
+    chip.innerHTML = `<div class="day-num">${d.getDate()}</div><div class="month">${MONTHS[d.getMonth()]}</div>`;
+    chip.onclick = () => {
+      if (selectedDates.has(i)) selectedDates.delete(i);
+      else selectedDates.add(i);
+      chip.classList.toggle('selected');
+    };
+    grid.appendChild(chip);
+  });
+}
+
+function toggleAll() {
+  allSelected = !allSelected;
+  if (allSelected) {
+    SATURDAYS.forEach((_, i) => selectedDates.add(i));
+  } else {
+    selectedDates.clear();
+  }
+  buildDateChips();
+}
+
+function submitAvailability() {
+  const name = document.getElementById('player-name').value.trim();
+  if (!name) { showToast('Please enter your name'); return; }
+  if (selectedDates.size === 0) { showToast('Please select at least one date'); return; }
+  const key = name.toLowerCase().replace(/\s+/g,'_');
+  const players = getPlayers();
+  players[key] = { name, dates: Array.from(selectedDates).sort((a,b)=>a-b) };
+  savePlayers(players);
+  selectedDates.clear();
+  buildDateChips();
+  document.getElementById('player-name').value = '';
+  showToast('Availability saved! ✓');
+  renderPlayerList();
+}
+
+// View tab
+function buildDatePills() {
+  const cont = document.getElementById('date-pills');
+  cont.innerHTML = '';
+  SATURDAYS.forEach((d, i) => {
+    const pill = document.createElement('div');
+    pill.className = 'date-pill' + (viewDate === i ? ' active' : '');
+    pill.textContent = fmtShort(d);
+    pill.onclick = () => {
+      viewDate = i;
+      buildDatePills();
+      renderAvailable();
+    };
+    cont.appendChild(pill);
+  });
+}
+
+function renderAvailable() {
+  const cont = document.getElementById('available-list');
+  if (viewDate === null) {
+    cont.innerHTML = '<div class="empty-state"><div>Select a date above to see who\'s available</div></div>';
+    return;
+  }
+  const players = getPlayers();
+  const avail = Object.values(players).filter(p => p.dates.includes(viewDate));
+  if (avail.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div>No players available on this date yet</div></div>';
+    return;
+  }
+  cont.innerHTML = `<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${avail.length} player${avail.length!==1?'s':''} available on ${fmtFull(SATURDAYS[viewDate])}</div>`;
+  avail.forEach(p => {
+    const initials = p.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const div = document.createElement('div');
+    div.className = 'available-player';
+    div.innerHTML = `<div class="avatar">${initials}</div><div class="avail-name">${p.name}</div>`;
+    cont.appendChild(div);
+  });
+}
+
+// Players tab
+function renderPlayerList() {
+  const players = getPlayers();
+  const search = document.getElementById('player-search').value.toLowerCase();
+  const cont = document.getElementById('player-list');
+  const list = Object.values(players).filter(p => p.name.toLowerCase().includes(search));
+  if (list.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><div>No players registered yet</div></div>';
+    return;
+  }
+  list.sort((a,b) => a.name.localeCompare(b.name));
+  cont.innerHTML = '';
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'player-card';
+    card.innerHTML = `
+      <div class="player-info">
+        <div class="player-name">${p.name}</div>
+        <div class="player-dates-count">Available ${p.dates.length} date${p.dates.length!==1?'s':''}</div>
+      </div>
+      <div class="player-arrow">›</div>`;
+    card.onclick = () => openPlayerModal(p.name);
+    cont.appendChild(card);
+  });
+}
+
+// Modal
+function openPlayerModal(name) {
+  const key = name.toLowerCase().replace(/\s+/g,'_');
+  const players = getPlayers();
+  const p = players[key];
+  if (!p) return;
+  editingPlayer = key;
+  editSelected = new Set(p.dates);
+
+  document.getElementById('modal-player-name').textContent = p.name;
+  document.getElementById('modal-player-count').textContent = `Available on ${p.dates.length} date${p.dates.length!==1?'s':''}`;
+
+  // Current dates
+  const datesDiv = document.getElementById('modal-dates');
+  datesDiv.innerHTML = '';
+  if (p.dates.length === 0) {
+    datesDiv.innerHTML = '<div class="modal-date-none">No dates selected</div>';
+  } else {
+    p.dates.forEach(i => {
+      const chip = document.createElement('div');
+      chip.className = 'modal-date-chip';
+      chip.textContent = fmtShort(SATURDAYS[i]);
+      datesDiv.appendChild(chip);
+    });
+  }
+
+  // Edit chips
+  buildModalChips();
+  document.getElementById('player-modal').classList.add('open');
+}
+
+function buildModalChips() {
+  const grid = document.getElementById('modal-edit-chips');
+  grid.innerHTML = '';
+  SATURDAYS.forEach((d, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'date-chip' + (editSelected.has(i) ? ' selected' : '');
+    chip.innerHTML = `<div class="day-num">${d.getDate()}</div><div class="month">${MONTHS[d.getMonth()]}</div>`;
+    chip.onclick = () => {
+      if (editSelected.has(i)) editSelected.delete(i);
+      else editSelected.add(i);
+      chip.classList.toggle('selected');
+    };
+    grid.appendChild(chip);
+  });
+}
+
+function saveEdit() {
+  if (!editingPlayer) return;
+  const players = getPlayers();
+  players[editingPlayer].dates = Array.from(editSelected).sort((a,b)=>a-b);
+  savePlayers(players);
+  closeModal();
+  renderPlayerList();
+  renderAvailable();
+  showToast('Availability updated! ✓');
+}
+
+function closeModal() {
+  document.getElementById('player-modal').classList.remove('open');
+  editingPlayer = null;
+  editSelected.clear();
+}
+
+// Tabs
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'view') { buildDatePills(); renderAvailable(); }
+  if (name === 'players') renderPlayerList();
+}
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+buildDateChips();
+buildDatePills();
+renderAvailable();
+renderPlayerList();
+</script>
+</body>
+</html>
